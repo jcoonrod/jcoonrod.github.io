@@ -1,14 +1,15 @@
 //similar to cards but with tiles (.tile defined in index for now)
 const board = document.getElementById("board");
 const deck = shuffle(); //
+var turtle = deal(deck);
+const tiles = makeTiles(); // array of unicode mahjong tiles
 const backup = [...deck]; // used for a replay
-repaint(buildHTML(makeTiles()));
+var myHTML = buildHTML(turtle, tiles);
+repaint(myHTML);
 function repaint(x) {
- board.innerHTML=x;
+	board.innerHTML = x;
 }
-function makeTile(tile) { // tile is an element of the array tiles
-	return "<div class=tile>" + tile + "<div>";
-}
+
 function makeTiles() {
 	const start = 0x1F000; // 🀀 (East Wind)
 	const end = 0x1F02B;   // 🀫 (Mahjong Tile Back - last assigned character)
@@ -19,8 +20,18 @@ function makeTiles() {
 	console.log("mytiles", mytiles);
 	return mytiles;
 }
-function deal() { // 4 layers and 4 special positions
+function deal(deck) { // 4 layers and 4 special positions
 	const bases = [[12, 8, 10, 12, 12, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2]]; // plus 4 specials
+	let myturtle=[[], [], [], [], [], [], [], []]; // start with one layer of 8 rows
+	let k = 0;
+	for (let i = 0; i < 8; i++){//generate the rows
+		for (let j = 0; j < bases[0][i]; j++){
+			myturtle[i][j] = deck[k];
+			k++;
+		}
+		console.log("row", myturtle[i]);
+	}
+	return myturtle;
 }
 
 function shuffle(){
@@ -33,19 +44,30 @@ function shuffle(){
 	return deck;
 }
 
-function buildHTML(tarray) { // turn the turtule array into html
+function buildHTML(turtle,tiles) { // turn the turtule array into html
+	const bases = [[12, 8, 10, 12, 12, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2]]; // plus 4 specials
 	let myHTML = "";
-	for (let i = 0; i < tarray.length; i++) {
-		myHTML += makeTile(tarray[i]);
-		console.log("tile", tarray[i]);
+	for (let i = 0; i < 8; i++){//generate the rows
+		for (let j = 0; j < bases[0][i]; j++){
+			myHTML += buildTile(turtle, tiles, i, j,);
+		}
 	}
+	console.log("myHTML", myHTML);
 	return myHTML;
+}
+function buildTile(turtle, tiles, i, j) {
+	const offsets = [0, 2, 1, 0, 0, 1, 2];
+	const offset = offsets[i] * 7;
+	const tile = "<div class=tile style='position:absolute;top:" + String(i * 8+5) + "cqi;left:" +
+		String(offset + j * 7) + "cqi;'>" + tiles[turtle[i][j]%44] + "</div>";
+	console.log("i", i, "j", "tile", tile);
+	return tile;
 }
 
 function replay(myHTML) {
 	repaint();
 }
-
+/*
 board.addEventListener('click', function (event) { // impure click handler
 	if (typeof clicked === 'undefined') {
 		window.clicked = -1; // Explicitly attaches to global scope
@@ -55,3 +77,4 @@ board.addEventListener('click', function (event) { // impure click handler
 	moved = tryMove();
 	if (moved) repaint();
 });
+*/

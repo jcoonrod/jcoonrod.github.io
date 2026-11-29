@@ -214,8 +214,9 @@ function tryCascade(cascades, card, j1, same, nsuit) { // move to another cascad
 function tryStack(cascades, i1, n1, j1,nsuit) {
 	console.log("tryStack i1", i1, "n1", n1, "j1", j1);
 	const card1 = cascades[j1][i1];
-	const j2 = scanFit(cascades, card1, j1, true,nsuit); // find a place it can move to that matches suit
-	if (j2 == j1) return false;
+	let j2 = scanFit(cascades, card1, j1, true,nsuit); // find a place it can move to that matches suit
+	if (j2 == j1) j2= scanFit(cascades, card1, j1, false, nsuit);
+	if (j2==j1)	return false;
 	if (!testStack(cascades, i1, j1,nsuit)) return false; // maybe the stack is mismatches
 	const chunk = cascades[j1].splice(i1);
 	console.log("chunk", chunk);
