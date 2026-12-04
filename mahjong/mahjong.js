@@ -6,6 +6,21 @@ const tiles = makeTiles(); // array of unicode mahjong tiles
 const backup = [...deck]; // used for a replay
 var myHTML = buildHTML(turtle, tiles);
 repaint(myHTML);
+
+board.addEventListener('click', function (event) { // impure click handler
+	if (typeof clicked === 'undefined') {
+		window.clicked = -1; // Explicitly attaches to global scope
+	}
+	let moved = false;
+	const div = event.target.closest('div');
+	moved = tryMove(div.id);
+	if (moved) repaint();
+});
+
+function tryMove(x) {
+	console.log("div id",x)
+}
+
 function repaint(x) {
 	board.innerHTML = x;
 }
@@ -22,7 +37,7 @@ function makeTiles() {
 }
 function deal(deck) { // 4 layers and 4 special positions
 	const bases = [[12, 8, 10, 12, 12, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2]]; // plus 4 specials
-	let myturtle=[[], [], [], [], [], [], [], []]; // start with one layer of 8 rows
+	let myturtle=[[], [], [], [], [], [], [], [],[],[]]; // start with one layer of 8 rows
 	let k = 0;
 	for (let i = 0; i < 8; i++){//generate the rows
 		for (let j = 0; j < bases[0][i]; j++){
@@ -47,34 +62,30 @@ function shuffle(){
 function buildHTML(turtle,tiles) { // turn the turtule array into html
 	const bases = [[12, 8, 10, 12, 12, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2]]; // plus 4 specials
 	let myHTML = "";
-	for (let i = 0; i < 8; i++){//generate the rows
-		for (let j = 0; j < bases[0][i]; j++){
+	for (let i = 0; i < 8; i++) {//generate the rows
+		for (let j = 0; j < bases[0][i]; j++) {
 			myHTML += buildTile(turtle, tiles, i, j,);
 		}
 	}
+//	myHTML += buildSpecials(turtle, tiles);
 	console.log("myHTML", myHTML);
 	return myHTML;
 }
+function buildSpecials(turtle, tiles) {
+//	const div1 =  "<div style='position absolute;top:";
+}
 function buildTile(turtle, tiles, i, j) {
-	const offsets = [0, 2, 1, 0, 0, 1, 2];
+	const offsets = [1, 3, 2, 1, 1, 2, 3,1];
 	const offset = offsets[i] * 7;
-	const tile = "<div class=tile style='position:absolute;top:" + String(i * 8+5) + "cqi;left:" +
-		String(offset + j * 7) + "cqi;'>" + tiles[turtle[i][j]%44] + "</div>";
-	console.log("i", i, "j", "tile", tile);
-	return tile;
+	const id = "v" + j * 10 + i; // defines the position
+	const tile = turtle[i][j];
+	if (tile == -1) return "<div></div>";
+	const div = "<div id="+id+" style='position:absolute;top:" + String(i * 9+5) + "cqi;left:" +
+		String(offset + j * 7) + "cqi;'><span>" + tiles[turtle[i][j]%44]+"</span></div>";
+	console.log("i", i, "j", "div", div);
+	return div;
 }
 
 function replay(myHTML) {
 	repaint();
 }
-/*
-board.addEventListener('click', function (event) { // impure click handler
-	if (typeof clicked === 'undefined') {
-		window.clicked = -1; // Explicitly attaches to global scope
-	}
-	let moved = false;
-	const div = event.target.closest('.tile');
-	moved = tryMove();
-	if (moved) repaint();
-});
-*/
