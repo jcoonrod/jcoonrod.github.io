@@ -12,13 +12,27 @@ board.addEventListener('click', function (event) { // impure click handler
 		window.clicked = -1; // Explicitly attaches to global scope
 	}
 	let moved = false;
-	const div = event.target.closest('div');
-	moved = tryMove(div.id);
-	if (moved) repaint();
+	const span = event.target.closest('span');
+	moved = tryMove(turtle, span.id);
+	if (moved) repaint(buildHTML(turtle,tiles));
 });
 
-function tryMove(x) {
-	console.log("div id",x)
+function tryMove(turtle,x) {
+	console.log("span id", x);
+	const i = parseInt(x.substring(1, 2)); // row 0-7
+	const j = parseInt(x.substring(3)); // column 0-13
+	const m = turtle[i].length; // how long is this row?
+	console.log("i", i, "j", j);
+	let j0 = 0;
+	while (turtle[i][j0] == -1 && j0 < m) j0++; // find first visible tile
+	let m0 = m - 1;
+	while (turtle[i][m0] == -1 && m0 > 0) m0--;
+	console.log("j0", j0, "m0", m0);
+	if (j == j0 || j == m0) {
+		turtle[i][j] = -1;
+		return true;
+	}
+	return false;
 }
 
 function repaint(x) {
@@ -44,7 +58,6 @@ function deal(deck) { // 4 layers and 4 special positions
 			myturtle[i][j] = deck[k];
 			k++;
 		}
-		console.log("row", myturtle[i]);
 	}
 	return myturtle;
 }
@@ -68,7 +81,6 @@ function buildHTML(turtle,tiles) { // turn the turtule array into html
 		}
 	}
 //	myHTML += buildSpecials(turtle, tiles);
-	console.log("myHTML", myHTML);
 	return myHTML;
 }
 function buildSpecials(turtle, tiles) {
@@ -77,12 +89,11 @@ function buildSpecials(turtle, tiles) {
 function buildTile(turtle, tiles, i, j) {
 	const offsets = [1, 3, 2, 1, 1, 2, 3,1];
 	const offset = offsets[i] * 7;
-	const id = "v" + j * 10 + i; // defines the position
+	const id = "i" + i + "j" + j; // defines the position
 	const tile = turtle[i][j];
 	if (tile == -1) return "<div></div>";
-	const div = "<div id="+id+" style='position:absolute;top:" + String(i * 9+5) + "cqi;left:" +
-		String(offset + j * 7) + "cqi;'><span>" + tiles[turtle[i][j]%44]+"</span></div>";
-	console.log("i", i, "j", "div", div);
+	const div = "<span id="+id+" style='position:absolute;top:" + String(i * 9+5) + "cqi;left:" +
+		String(offset + j * 7) + "cqi;'>" + tiles[turtle[i][j]%44]+"</span>";
 	return div;
 }
 
