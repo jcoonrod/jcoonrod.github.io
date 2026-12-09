@@ -74,25 +74,37 @@ function shuffle(){
 
 function buildHTML(turtle,tiles) { // turn the turtule array into html
 	const bases = [[12, 8, 10, 12, 12, 10, 8, 12], [6, 6, 6, 6, 6, 6], [4, 4, 4, 4], [2, 2]]; // plus 4 specials
-	let myHTML = "";
+	let myHTML = ""; // do the bottom layer
 	for (let i = 0; i < 8; i++) {//generate the rows
 		for (let j = 0; j < bases[0][i]; j++) {
-			myHTML += buildTile(turtle, tiles, i, j,);
+			myHTML += buildTile(turtle, tiles, i, j,0); // new parameter for layer
 		}
 	}
-//	myHTML += buildSpecials(turtle, tiles);
+	for (let i = 0; i < 6; i++) {
+		for (let j = 0; j < 6; j++) {
+			myHTML += buildTile(turtle, tiles, i, j, 1);
+		}
+	}
+	for (let i = 0; i < 4; i++) {
+		for (let j = 0; j < 4; j++) {
+			myHTML += buildTile(turtle, tiles, i, j, 2);
+		}
+	}
 	return myHTML;
 }
 function buildSpecials(turtle, tiles) {
 //	const div1 =  "<div style='position absolute;top:";
 }
-function buildTile(turtle, tiles, i, j) {
-	const offsets = [1, 3, 2, 1, 1, 2, 3,1];
-	const offset = offsets[i] * 7;
-	const id = "i" + i + "j" + j; // defines the position
+function buildTile(turtle, tiles, i, j, layer) {
+	const offsets = [1, 3, 2, 1, 1, 2, 3, 1];
+	const colors = ['tan', 'wheat', 'white'];
+	let offset = offsets[i] * 7;
+	if (layer == 1) offset = 29;
+	if (layer == 2) offset = 37;
+	const id = "i" + i + "j" + j + "l" + layer; // defines the position
 	const tile = turtle[i][j];
 	if (tile == -1) return "<div></div>";
-	const div = "<span id="+id+" style='position:absolute;top:" + String(i * 9+5) + "cqi;left:" +
+	const div = "<span id=" + id + " style='background-color:" + colors[layer] + "; position:absolute;top:" + String((i+layer) * 9 + 5 + layer) + "cqi;left:" +
 		String(offset + j * 7) + "cqi;'>" + tiles[turtle[i][j]%44]+"</span>";
 	return div;
 }
