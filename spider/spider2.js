@@ -82,7 +82,8 @@ board.addEventListener('click', function(event) { // impure click handler
 repaint(); // start the game
 
 function repaint(){
-	board.innerHTML=buildHTML(cascades,faceups,nsuit);
+	board.innerHTML = buildHTML(cascades, faceups, nsuit);
+	trywin(cascades, faceups, nsuit);
 };
 
 // for timing reasons, these cannot be const arrow functions
@@ -192,10 +193,27 @@ function moveUp(cascades,j1) { // move a whole stack of 13 cards to a foundation
 function tryMove(cascades,card,j,nsuit) {
 	let moved=false; // local variable
 	moved=tryAce(cascades,card,j,nsuit); // can we move a stack up?
-	if(!moved) moved=tryCascade(cascades,card,j,true,nsuit); // returns cascade number if one can move there
-	if(!moved) moved=tryCascade(cascades,card,j,false,nsuit); // returns cascade number if one can move there
+	if(!moved) moved=tryCascade(cascades,card,j,true,nsuit); // move to matched suit
+	if (!moved && nsuit>1) moved = tryCascade(cascades, card, j, false, nsuit);
+	if (!moved) moved = tryEmpty(cascades, card, j); //only move to empty if no other option
 	return moved;
 }
+
+function tryEmpty(cascades, card, j1) { // move stack to empty spot
+	const i1 = cascades[j1].indexOf(card); // where i source cascade is it?
+	const n1 = cascades[j1].length; // find end of this stack
+	let j2 = j1;
+	for (let i = 1; i < 10; i++) {
+		j2 = (j1 + i) % 10;
+		const n2 = cascades[j2].length;
+		if (n2 == 0) {
+			moveChunk(cascades, i1, j1, j2);
+			return true;
+		}
+	}
+	return false;
+}
+
 // this should be easier as we are appending a splice to another array
 // if the card is not the top card and not same suit, it cannot be moved
 function tryCascade(cascades, card, j1, same, nsuit) { // move to another cascade if color same or different and value one above
@@ -211,13 +229,17 @@ function tryCascade(cascades, card, j1, same, nsuit) { // move to another cascad
 	return moved;
 }
 // a stack must be all in one suit, consistently numbered
-function tryStack(cascades, i1, n1, j1,nsuit) {
-	console.log("tryStack i1", i1, "n1", n1, "j1", j1);
+function tryStack(cascades, i1, n1, j1, nsuit) {
 	const card1 = cascades[j1][i1];
-	let j2 = scanFit(cascades, card1, j1, true,nsuit); // find a place it can move to that matches suit
-	if (j2 == j1) j2= scanFit(cascades, card1, j1, false, nsuit);
-	if (j2==j1)	return false;
-	if (!testStack(cascades, i1, j1,nsuit)) return false; // maybe the stack is mismatches
+	console.log("tryStack i1", i1, "n1", n1, "j1", j1, "card1", card1);
+	let j2 = scanFit(cascades, card1, j1, true, nsuit); // find a place it can move to that matches suit
+	if (j2 == j1) j2 = scanFit(cascades, card1, j1, false, nsuit);
+	if (j2 == j1) return false;
+	if (!testStack(cascades, i1, j1, nsuit)) return false; // maybe the stack is mismatches
+	moveChunk(cascades, i1, j1, j2);
+	return true;
+}
+function moveChunk(cascades, i1, j1, j2){
 	const chunk = cascades[j1].splice(i1);
 	console.log("chunk", chunk);
 	cascades[j2].push(...chunk);
@@ -227,7 +249,7 @@ function tryStack(cascades, i1, n1, j1,nsuit) {
 	if (cascades[j1].length > 0) faceups[newCard] = true;
 	return true;
 }
-function testStack(cascades, i1, n1, j1,nsuit) {
+function testStack(cascades, i1, n1, j1, nsuit) {
 	// make sure all the cards are in order to the bottom of the cascade
 	const card1 = cascades[j1][i1];
 	for (let i = 1; i < n1; i++) {
@@ -258,9 +280,8 @@ function scanFit(cascades, card1, j1, same, nsuit) {
 	for (let i = 1; i < 10; i++) {
 		j2 = (j1 + i) % 10;
 		const n2 = cascades[j2].length;
-		if (n2 == 0) moveable = true;
 		console.log("scanFit i", i, "j2", j2, "n2", n2);
-		if (!moveable) moveable = compareCards(card1, cascades[j2][n2 - 1],same,nsuit);
+		if (!moveable && n2) moveable = compareCards(card1, cascades[j2][n2 - 1],same,nsuit);
 		if (moveable) break;
 	}
 	if (!moveable) j2 = j1;

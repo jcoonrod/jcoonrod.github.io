@@ -196,7 +196,7 @@ function deal(deck){
 
 
 function tryWin(cascades){
-	win=cascades[11].length+cascades[12].length+cascades[13].length+cascades[14];
+	const win=cascades[11].length+cascades[12].length+cascades[13].length+cascades[14];
 	if(win==52) confetti(
 		{particleCount: 100,spread: 70, origin: { y: 0.6 }});
 }

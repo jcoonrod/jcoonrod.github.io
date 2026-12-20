@@ -97,7 +97,7 @@ function buildSpecials(turtle, tiles) {
 }
 function buildTile(turtle, tiles, i, j, layer) {
 	const offsets = [1, 3, 2, 1, 1, 2, 3, 1];
-	const colors = ['tan', 'wheat', 'white'];
+	const colors = ['lightblue', 'lightgreen', 'white'];
 	let offset = offsets[i] * 7;
 	if (layer == 1) offset = 29;
 	if (layer == 2) offset = 37;
