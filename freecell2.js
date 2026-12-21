@@ -1,30 +1,34 @@
 // vdom freecell, copying much from Classic
 // a moveable stack must be the same suit
 const board = document.getElementById("board");
-function setup() {
- // these functions run for a pwa
- window.onload = () => {
-   'use strict'; // register service worker
-   if ('serviceWorker' in navigator) {
-     navigator.serviceWorker.register('./sw.js');
-   }
- }
 
 board.addEventListener('click', function(event) { // impure click handler
 	const div = event.target.closest('.card');
 	if (!div) return;
 	const parent=div.parentElement;
-	console.log(`Player clicked ${div.id} parent ${parent.id}`);
+	//console.log(`Player clicked ${div.id} parent ${parent.id}`);
 	// now do the logic
 	const ctype=div.id.substring(0,1);
 	const card=parseInt(div.id.substring(1)); // this should be an integer
 	let moved=false;
 	if(ctype=='v'){ // the playing card ids
-		console.log("tryMove v",card,parent.id.substring(1));
+		//console.log("tryMove v",card,parent.id.substring(1));
 		moved=tryMove(cascades,card,parseInt(parent.id.substring(1)));
 	}
 	if(moved){repaint();processFoundationJumps();}
 });
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          //console.log('Service Worker registered with scope:', registration.scope);
+        })
+        .catch((error) => {
+          console.error('Service Worker registration failed:', error);
+        });
+    });
+  }
 
 // for timing reasons, these cannot be const arrow functions
 function getSuit(card) {return Math.floor(card/13);}
@@ -38,7 +42,7 @@ function getTopCard(cascade){ // just call it with 1-d array
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 
 async function processFoundationJumps() {
-	console.log("processFoundationJumps");
+	//console.log("processFoundationJumps");
     await sleep(200);
 	const moved=tryjump(cascades);
     if(moved) {
@@ -50,7 +54,7 @@ async function processFoundationJumps() {
 
 // initial game play
 const deck=shuffle();
-console.log(deck);
+//console.log(deck);
 var cascades=deal(deck);
 repaint();
 processFoundationJumps();
@@ -60,15 +64,15 @@ function tryjump(cascades){
 	let j=0;
 	while(!moved && j<12) {
 		card=getTopCard(cascades[j]);
-		console.log("tryJump",j,"card",card);
+		//console.log("tryJump",j,"card",card);
 		if(card!==-1){
 			topVal=getVal(card);
 			topSuit=getSuit(card);
 			topFoundation=getTopCard(cascades[12+topSuit]);
-			console.log("val",topVal,"suit",topSuit,"topFoundation",topFoundation);
+			//console.log("val",topVal,"suit",topSuit,"topFoundation",topFoundation);
 			if(topVal==getVal(topFoundation)+1) {
 				moved=true;
-				console.log("moved to suit",topSuit);
+				//console.log("moved to suit",topSuit);
 				cascades[12+topSuit].push(cascades[j].pop());
 				repaint();
 			}
@@ -79,14 +83,14 @@ function tryjump(cascades){
 }
 
 function repaint(){
-	console.log("repaint");
+	//console.log("repaint");
 	board.innerHTML=buildHTML(cascades);
 };
 
 function tryFree(cascades,card,j){ // is there a free freecell to move to?
 	let moved=false;
 	let j2=8;
-	console.log("tryFree",card,j)
+	//console.log("tryFree",card,j)
 	while(j2<12 && !moved){
 		if(cascades[j2].length==0){
 			cascades[j2][0]=cascades[j].pop();
@@ -122,12 +126,12 @@ function buildHTML(cascades){ // differs from classic
 	// First row... cascades 8 to 15 no iy
 	let myHTML='<div class=row>';
 	for(let j=8;j<16;j++) { // show next 4 and foundations if they are there
-	//	console.log("build j=",j);
+	//	//console.log("build j=",j);
 		myHTML+="<div class=cell id=c"+j+">";
 		const n=cascades[j].length; // get the top card if any
 		if(n){
 			card=cascades[j][n-1];
-			console.log("top of",j,card);
+			//console.log("top of",j,card);
 			myHTML+=buildCard(card,j,0,true);
 		}
 		myHTML+="</div>";
@@ -137,7 +141,7 @@ function buildHTML(cascades){ // differs from classic
 		<td>Foundations: ♠ ♥ ♦ ♣</td></tr></table></div>
 		<div class=row>`;
 	for(let j=0;j<8;j++){
-	//	console.log("build j=",j);
+	//	//console.log("build j=",j);
 		const cascade=cascades[j];
 		myHTML+="<div  id=c"+j+" class=c>"; // create the column
 		for(let i=0;i<cascade.length;i++) {
@@ -155,11 +159,11 @@ function tryMove(cascades,card,j) { // can the clicked item move?
 	// first, is it a top card or a stack of the same suit?
 	let moved=false; // local variable
 	const topCard=getTopCard(cascades[j]); // return -1 if cascade is empty
-	console.log("tryMove",card,j,topCard);
+	//console.log("tryMove",card,j,topCard);
 	if(card==topCard) {
 		if(j<8) moved=tryAce(cascades,card,j); // only top card in tableau is eligible
 		if(!moved) moved=tryCascade(cascades,card,j); // returns cascade number if one can move there
-		console.log("triedCascade",moved);
+		//console.log("triedCascade",moved);
 		if(!moved) moved=tryFree(cascades,card,j);
 	}
 	else moved=tryStack(cascades,card,j);
@@ -173,7 +177,7 @@ function getMaxStack(cascades) {
 	for(let i=0;i<8;i++) if(cascades[i].length==0) m++;
 	for(i=8;i<12;i++) if(cascades[i].length==0) n++;
 	const maxStack=(n+1)*(2**m);
-	console.log("maxStack",maxStack, "n,m",n,m,);
+	//console.log("maxStack",maxStack, "n,m",n,m,);
 	return maxStack;
 }
 
@@ -211,12 +215,12 @@ function scanColumns(cascades,card,j){ // return destination of j if none
 		if(!moveable) {
 			const val2=getVal(cascades[j2][n-1]);
 			const color2=getColor(cascades[j2][n-1]);
-			console.log("scan",j2,n,val2,color2);
+			//console.log("scan",j2,n,val2,color2);
 			moveable=(val2==(val+1) && color2!==color);
 		}
 		i++;
 	}
-	console.log("scanned",j2,moveable);
+	//console.log("scanned",j2,moveable);
 	return (moveable ? j2 : j); // returning source j means not movable
 }
 
@@ -235,7 +239,7 @@ function testStack(cascades,card,j){ //
 }
 function tryCascade(cascades,card,j){ // returns moved
 	const j2=scanColumns(cascades,card,j);
-	console.log("tryCascade",j,j2);
+	//console.log("tryCascade",j,j2);
 	if(j2!==j) {
 		cascades[j2].push(cascades[j].pop());
 		return true;
@@ -245,7 +249,7 @@ function tryCascade(cascades,card,j){ // returns moved
 
 function moveAll(cascades,i1,j1,j2){ // move all the j1 children to j2
 	const chunk=cascades[j1].splice(i1);
-	console.log("moveAll",i1,j1,j2,"chunk=",chunk);
+	//console.log("moveAll",i1,j1,j2,"chunk=",chunk);
 	cascades[j2].push(...chunk);
 	const n1=cascades[j1].length;
 	return true
@@ -262,19 +266,19 @@ function tryAce(cascades,card,j){
 	const j2=12+suit;
 	const n2=cascades[j2].length;
 	foundation_level=(n2 ? getVal(cascades[j2][n2-1]) :-1);
-	console.log("tryAce suit=",suit,"value=",value,'foundation_level',foundation_level);
+	//console.log("tryAce suit=",suit,"value=",value,'foundation_level',foundation_level);
 	if(value==(foundation_level+1)) {
 		cascades[j2].push(cascades[j].pop());
 		moved=true;
 		tryWin(cascades);
 	}
-	console.log("tryAce moved=",moved);
+	//console.log("tryAce moved=",moved);
 	return moved;
 }
 
 function tryWin(cascades){
 	win=cascades[12].length+cascades[13].length+cascades[14].length+cascades[15].length;
-	console.log("Win?",win);
+	//console.log("Win?",win);
 	if(win==52) confetti(
 		{particleCount: 100,spread: 70, origin: { y: 0.6 }});
 }
@@ -301,7 +305,7 @@ function shuffle(){
 		const j=Math.floor(Math.random() * 52);
 		[deck[i],deck[j]]=[deck[j],deck[i]];
     }
-	console.log('shuffle',deck.length);
+	//console.log('shuffle',deck.length);
 	return deck;
 }
 
