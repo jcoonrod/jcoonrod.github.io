@@ -1,0 +1,22 @@
+{
+	"name": "One Click Solitaire",
+  "short_name": "Solitaire",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "green",
+  "description": "John Coonrod Games",
+  "theme_color": "darkgreen",
+  "icons": [
+    {
+      "src": "/back192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/back512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+
+}
