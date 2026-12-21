@@ -1,6 +1,15 @@
 // vdom freecell, copying much from Classic
 // a moveable stack must be the same suit
-const board=document.getElementById("board");
+const board = document.getElementById("board");
+function setup() {
+ // these functions run for a pwa
+ window.onload = () => {
+   'use strict'; // register service worker
+   if ('serviceWorker' in navigator) {
+     navigator.serviceWorker.register('./sw.js');
+   }
+ }
+
 board.addEventListener('click', function(event) { // impure click handler
 	const div = event.target.closest('.card');
 	if (!div) return;

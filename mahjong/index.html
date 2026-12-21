@@ -4,8 +4,11 @@
 <head>
 <meta name="google" content="notranslate">
 <link rel='shortcut icon' href='/back.png'>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<link rel="manifest" href="/manifest.json">
+	<link rel="icon" type="image/png" href="/back.png"/>
+	<link rel="apple-touch-icon" href="/back.png">
+	<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Pyramid Solitaire Game by John Coonrod"/>
 <title>Mahjong Solitaire</title>
 <link rel="stylesheet" href="mahjong.css">
@@ -13,6 +16,22 @@
 <script src="mahjong.js" defer></script>
 </head>
 <body>
+	<div class="dropdown">
+  	<button class="dropbtn">Mahjong Solitaire</button>
+   <div class="dropdown-content">
+    <a href="/classic">Classic</a>
+    <a href="/">Freecell</a>
+    <a href="/mahjong">Mahjong</a>
+    <a href="/pyramid">Pyramid</a>
+    <a href="/spider">Spider</a>
+  </div>
+	</div>
+	<div class="buttons">
+  <button class="dropbtn" onclick="location.reload()">New Game</button>
+  <button class="dropbtn" onclick="cascades=deal(deck);repaint();">Replay</button>
+  <a class="dropbtn" href="/help.html" target="_blank">?</a>
+	</div>
+
 <article id="board">
 </article>
 </body>

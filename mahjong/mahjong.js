@@ -16,7 +16,17 @@ board.addEventListener('click', function (event) { // impure click handler
 	moved = tryMove(turtle, span.id);
 	if (moved) repaint(buildHTML(turtle,tiles));
 });
-
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          console.log('Service Worker registered with scope:', registration.scope);
+        })
+        .catch((error) => {
+          console.error('Service Worker registration failed:', error);
+        });
+    });
+  }
 function tryMove(turtle,x) {
 	console.log("span id", x);
 	const i = parseInt(x.substring(1, 2)); // row 0-7
